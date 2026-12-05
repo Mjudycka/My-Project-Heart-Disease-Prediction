@@ -4,9 +4,22 @@
 
 This project focuses on predicting heart disease using machine learning classification algorithms. The main objective is to analyze patient health data, compare different classification models, and identify the algorithm that provides the best predictive performance.
 
-The project includes Exploratory Data Analysis (EDA), data preprocessing, model training, performance evaluation, and hyperparameter tuning.
+Heart Disease Classification (Machine Learning)
 
-The dataset contains 1,025 patient records and 13 features related to cardiovascular health.
+An educational end-to-end machine learning project predicting the presence of heart disease from 13 clinical features (UCI/Cleveland heart disease dataset).
+
+What I did:
+• Data cleaning: found that 723 of 1,025 records were duplicates (which would have leaked between training and test sets and inflated results), removed them, and filtered invalid values
+• Fixed a confusing target encoding (0 = disease) for clarity
+• Exploratory data analysis: correlations, class balance, feature distributions
+• Chose recall as the key metric: in a medical context a false negative (a sick patient classified as healthy) is far more dangerous than a false alarm, so I treated the number of missed cases as the main measure of model quality, alongside accuracy, precision, F1 and ROC AUC
+• Compared 10 classifiers with repeated stratified 5-fold cross-validation (5 x 10 = 50 folds), reporting the mean and the standard deviation of each metric. With fewer than 300 patients the standard deviation (about 5 percentage points for accuracy) was often larger than the gaps between models, so I treated small differences as noise rather than a real ranking
+• Tuned the strongest candidates (Logistic Regression, SVM, Random Forest) with grid search optimised for recall, and chose the final model on cross-validation only
+• Evaluated once on a held-out test set: the final SVM model made 5 false negatives and 8 false positives
+
+Key takeaway: with fewer than 300 unique patients, results are fragile, and a model like this could at most support a doctor, never replace one. Any real use would require much larger, more diverse data and clinical validation.
+
+Tools: Python, pandas, NumPy, scikit-learn, seaborn, Matplotlib, Google Colab
 
 ## Dataset
 
