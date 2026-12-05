@@ -163,7 +163,7 @@ Open the notebook and run the cells from top to bottom to reproduce the analysis
 
 ## Author
 
-**[Małgorzata Judycka]**
+**Małgorzata Judycka**
 
 Machine Learning | Data Analysis | Python
 
