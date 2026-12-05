@@ -1,168 +1,138 @@
 # Heart Disease Classification
 
-## About the Project
+An educational end-to-end machine learning project that predicts the presence of heart disease from 13 clinical features (UCI / Cleveland heart disease data, Kaggle version `johnsmith88/heart-disease-dataset`). The goal was to practise the whole workflow: cleaning data, comparing models fairly, tuning, honest evaluation, and describing the limits of the results.
 
-This project focuses on predicting heart disease using machine learning classification algorithms. The main objective is to analyze patient health data, compare different classification models, and identify the algorithm that provides the best predictive performance.
+> **Not a medical tool.** This project is for learning purposes only. A model like this could at most support a doctor, never replace one.
 
-Heart Disease Classification (Machine Learning)
+## Key points
 
-An educational end-to-end machine learning project predicting the presence of heart disease from 13 clinical features (UCI/Cleveland heart disease dataset).
-
-What I did:
-- Data cleaning: found that 723 of 1,025 records were duplicates (which would have leaked between training and test sets and inflated results), removed them, and filtered invalid values
-- Fixed a confusing target encoding (0 = disease) for clarity
-- Exploratory data analysis: correlations, class balance, feature distributions
-- Chose recall as the key metric: in a medical context a false negative (a sick patient classified as healthy) is far more dangerous than a false alarm, so I treated the number of missed cases as the main measure of model quality, alongside accuracy, precision, F1 and ROC AUC
-- Compared 10 classifiers with repeated stratified 5-fold cross-validation (5 x 10 = 50 folds), reporting the mean and the standard deviation of each metric. With fewer than 300 patients the standard deviation (about 5 percentage points for accuracy) was often larger than the gaps between models, so I treated small differences as noise rather than a real ranking
-- Tuned the strongest candidates (Logistic Regression, SVM, Random Forest) with grid search optimised for recall, and chose the final model on cross-validation only
-- Evaluated once on a held-out test set: the final SVM model made 5 false negatives and 8 false positives
-
-Key takeaway: with fewer than 300 unique patients, results are fragile, and a model like this could at most support a doctor, never replace one. Any real use would require much larger, more diverse data and clinical validation.
-
-Tools: Python, pandas, NumPy, scikit-learn, seaborn, Matplotlib, Google Colab
+- **Duplicates were the biggest problem.** 723 of 1,025 rows were duplicates. Left in the data, they end up in both the training and the test set, so the model is tested on patients it has already seen and the results look far better than they really are. After cleaning, 296 unique, valid patients remain.
+- **Recall is the key metric.** In a medical context a false negative (a sick patient classified as healthy) is far more dangerous than a false alarm, so the number of missed cases was treated as the main measure of model quality, alongside accuracy, precision, F1 and ROC AUC.
+- **Mean and standard deviation, not mean alone.** With under 300 patients, the standard deviation of a metric (about 5 percentage points for accuracy) is often as large as the gap between two models, so small differences are treated as noise, not as a real ranking.
+- **Final model: SVM**, selected with cross-validation only and evaluated once on a held-out test set: **5 false negatives and 8 false positives**.
 
 ## Dataset
 
-The dataset consists of 14 columns:
+14 columns, 296 patients after cleaning:
 
-- `Age` – Age of the patient
-- `Sex` – Sex of the patient
-- `ChestPainType` – Type of chest pain
-- `RestingBP` – Resting blood pressure
-- `Cholesterol` – Serum cholesterol level
-- `FastingBS` – Fasting blood sugar
-- `RestingECG` – Resting electrocardiographic results
-- `MaxHR` – Maximum heart rate achieved
-- `ExerciseAngina` – Exercise-induced angina
-- `Oldpeak` – ST depression induced by exercise
-- `ST_Slope` – Slope of the peak exercise ST segment
-- `NumMajorVessels` – Number of major vessels
-- `Thal` – Thalassemia-related test result
-- `Target` – Presence of heart disease (0 = No, 1 = Yes)
+| Column | Description |
+|---|---|
+| `Age` | Age of the patient |
+| `Sex` | Sex of the patient |
+| `ChestPainType` | Type of chest pain |
+| `RestingBP` | Resting blood pressure |
+| `Cholesterol` | Serum cholesterol level |
+| `FastingBS` | Fasting blood sugar |
+| `RestingECG` | Resting electrocardiographic results |
+| `MaxHR` | Maximum heart rate achieved |
+| `ExerciseAngina` | Exercise-induced angina |
+| `Oldpeak` | ST depression induced by exercise |
+| `ST_Slope` | Slope of the peak exercise ST segment |
+| `NumMajorVessels` | Number of major vessels |
+| `Thal` | Thalassemia-related test result |
+| `Target` | Presence of heart disease (0 = no, 1 = yes) |
 
-## Technologies Used
+In the original data `Target = 0` meant heart disease, which is confusing, so the labels were inverted: in this project **1 = heart disease, 0 = no heart disease**. After cleaning there are 160 patients without and 136 with heart disease.
 
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Joblib
-- Jupyter Notebook
+## Technologies
 
-## Project Workflow
+Python, pandas, NumPy, Matplotlib, Seaborn, scikit-learn, joblib, kagglehub, Jupyter Notebook (Google Colab)
 
-### 1. Data Exploration
+## Project workflow
 
-- Loaded and inspected the dataset.
-- Renamed columns for better readability.
-- Checked for missing values.
-- Generated descriptive statistics.
-- Analyzed feature correlations.
-- Visualized target and age distributions.
+### 1. Data cleaning and exploration
 
-### 2. Data Preprocessing
+- Loaded the dataset (1,025 rows) and renamed the columns for readability.
+- Removed 723 duplicate rows (302 unique rows left).
+- Checked for missing values (none) and for impossible values: removed rows with `NumMajorVessels = 4` and `Thal = 0`, which are not valid categories (296 rows left).
+- Inverted the target so that 1 = heart disease.
+- Exploratory analysis: descriptive statistics, correlation matrix, group means by target, target and age distributions.
 
-- Separated features and target variable.
-- Split the dataset into training (70%) and testing (30%) sets.
-- Applied StandardScaler for feature scaling.
+### 2. Preprocessing
 
-### 3. Model Training and Comparison
+- Separated features and target.
+- Random 70% / 30% split: 207 training and 89 test patients (`random_state=42`).
+- `StandardScaler` fitted on the training set only and applied to the test set (no information leaks from the test set).
 
-Implemented and compared ten machine learning algorithms:
+### 3. Model comparison
 
-- Logistic Regression
-- Random Forest
-- Support Vector Machine (SVM)
-- Decision Tree
-- K-Nearest Neighbors (KNN)
-- Gaussian Naive Bayes
-- Gradient Boosting
-- AdaBoost
-- Bagging Classifier
-- Multi-Layer Perceptron (MLP)
+Ten algorithms were compared on the training set with **repeated stratified 5-fold cross-validation (5 folds x 10 repeats = 50 test folds)**: Logistic Regression, Random Forest, SVM, Decision Tree, KNN, Gaussian Naive Bayes, Gradient Boosting, AdaBoost, Bagging Classifier and MLP.
 
-Models were evaluated using 5-fold cross-validation.
+Cross-validation results with default parameters (mean over 50 folds; std = standard deviation across folds), sorted by accuracy:
 
-### 4. Model Evaluation
+| Model | Accuracy | Accuracy std | Precision | Recall | Recall std | F1-score | ROC AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.830 | 0.049 | 0.852 | 0.780 | 0.096 | 0.810 | 0.897 |
+| SVM | 0.806 | 0.056 | 0.822 | 0.756 | 0.087 | 0.784 | 0.875 |
+| Naive Bayes | 0.806 | 0.056 | 0.828 | 0.748 | 0.099 | 0.781 | 0.884 |
+| KNN | 0.801 | 0.059 | 0.813 | 0.751 | 0.094 | 0.778 | 0.849 |
+| Random Forest | 0.797 | 0.044 | 0.808 | 0.749 | 0.077 | 0.774 | 0.875 |
+| AdaBoost | 0.783 | 0.058 | 0.784 | 0.747 | 0.092 | 0.762 | 0.862 |
+| MLP Classifier | 0.772 | 0.050 | 0.766 | 0.743 | 0.084 | 0.752 | 0.854 |
+| Gradient Boosting | 0.761 | 0.043 | 0.765 | 0.723 | 0.072 | 0.739 | 0.848 |
+| Bagging Classifier | 0.750 | 0.059 | 0.767 | 0.686 | 0.100 | 0.718 | 0.836 |
+| Decision Tree | 0.729 | 0.068 | 0.714 | 0.715 | 0.093 | 0.711 | 0.728 |
 
-The following metrics were used:
+The standard deviations (about 0.05 for accuracy and 0.09 for recall) are larger than the gaps between most of the top models, so the ranking among the leading models should not be over-interpreted.
 
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- ROC-AUC
-- Execution time
+### 4. Hyperparameter tuning
 
-### 5. Hyperparameter Tuning
+Logistic Regression, SVM and Random Forest were tuned with `GridSearchCV` on the training set only (repeated stratified 5-fold CV, 3 repeats), optimised for **recall**. Accuracy, ROC AUC and recall were recorded for every candidate.
 
-Random Forest was selected for further optimization using GridSearchCV.
+Selected model: **SVM**, best parameters: `[TODO: paste the output of cell 28, e.g. {'C': ..., 'gamma': ..., 'kernel': ...}]`
 
-Best parameters:
+Tuned cross-validation results:
 
-- `n_estimators`: 100
-- `max_depth`: 20
-- `min_samples_split`: 2
+| Model | Default CV recall | Tuned CV recall | Default CV accuracy | Tuned CV accuracy | Tuned CV accuracy std | Tuned CV ROC AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| SVM | 0.756 | **0.797** | 0.806 | 0.802 | 0.056 | 0.881 |
+| Logistic Regression | 0.780 | 0.787 | 0.830 | 0.837 | 0.042 | 0.900 |
+| Random Forest | 0.737 | 0.762 | 0.787 | 0.812 | 0.042 | 0.892 |
 
-Best cross-validation accuracy: **96.51%**
+Tuning for recall raised the recall of SVM from 0.756 to 0.797 at a tiny cost in accuracy (0.806 to 0.802), so SVM was selected as the model that finds the most sick patients. The differences between the three models are small compared with the standard deviation of the scores, so this is a reasonable choice rather than a clear win. Logistic Regression is nearly as good in recall, with higher accuracy and ROC AUC.
 
-## Results
+The final model was chosen on cross-validation results only. The test set was not used for any decision.
 
-### Model Comparison
+### 5. Final evaluation (held-out test set, 89 patients)
 
-| Model | Accuracy | Precision | Recall | F1-score | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Decision Tree | 97.07% | 95.97% | 98.67% | 97.28% | 96.98% |
-| MLP Classifier | 96.65% | 95.94% | 97.88% | 96.88% | 97.29% |
-| Random Forest | 96.51% | 96.11% | 97.35% | 96.72% | 99.33% |
-| Bagging Classifier | 95.40% | 95.10% | 96.28% | 95.66% | 98.28% |
-| Gradient Boosting | 94.14% | 92.75% | 96.54% | 94.57% | 98.07% |
-| AdaBoost | 91.35% | 91.09% | 92.84% | 91.91% | 95.49% |
-| SVM | 90.80% | 89.82% | 93.09% | 91.41% | 95.99% |
-| KNN | 84.93% | 84.16% | 88.05% | 85.96% | 93.28% |
-| Logistic Regression | 84.80% | 82.34% | 90.72% | 86.30% | 91.89% |
-| Naive Bayes | 83.96% | 83.25% | 87.00% | 85.08% | 90.82% |
+| Metric | Value |
+|---|---:|
+| False negatives (sick patients missed) | 5 |
+| False positives (false alarms) | 8 |
+| Recall | `[TODO]` |
+| Accuracy | `[TODO]` |
+| Precision | `[TODO]` |
+| ROC AUC | `[TODO]` |
 
-### Final Model Performance
+With only 89 test patients, a single patient changes these numbers by a few percentage points, so they should be read as approximate.
 
-After hyperparameter tuning, the Random Forest model achieved:
+## Model export
 
-- **Test Accuracy:** 98.05%
-- **Correct Predictions:** 302 out of 308
-- **Best Cross-Validation Accuracy:** 96.51%
-
-Random Forest achieved the highest ROC-AUC score among the initially evaluated models, making it a strong candidate for further optimization.
-
-## Model Export
-
-The optimized Random Forest model was saved using Joblib.
+The saved file contains the model, the fitted scaler and the feature order, because the model was trained on scaled data and cannot be used without the scaler.
 
 ```python
 import joblib
 
-joblib.dump(best_rf, 'heart_disease_classification_model.pkl')
+bundle = joblib.load("heart_disease_classification_model.pkl")
+
+# new_patients: a DataFrame with the same 13 feature columns (raw, unscaled values)
+X_new = bundle["scaler"].transform(new_patients[bundle["features"]])
+predictions = bundle["model"].predict(X_new)   # 1 = heart disease, 0 = no heart disease
 ```
 
-The saved model can be loaded using:
-
-```python
-model = joblib.load('heart_disease_classification_model.pkl')
-```
-
-## Project Structure
+## Project structure
 
 ```text
 Heart-Disease-Classification/
 │
-├── heart.csv
-├── heart_disease_classification.ipynb
-├── heart_disease_classification_model.pkl
+├── heart_disease_classification.ipynb     # full analysis and model training
+├── heart_disease_classification_model.pkl # saved model + scaler + feature list
 └── README.md
 ```
 
-## Installation and Usage
+The dataset is downloaded automatically in the notebook with `kagglehub` (`johnsmith88/heart-disease-dataset`).
+
+## Installation and usage
 
 Clone the repository:
 
@@ -173,7 +143,7 @@ git clone https://github.com/YOUR-USERNAME/heart-disease-classification.git
 Install dependencies:
 
 ```bash
-pip install pandas numpy matplotlib seaborn scikit-learn joblib jupyter
+pip install pandas numpy matplotlib seaborn scikit-learn joblib kagglehub jupyter
 ```
 
 Run Jupyter Notebook:
@@ -182,17 +152,18 @@ Run Jupyter Notebook:
 jupyter notebook
 ```
 
-Open the notebook and execute the cells to reproduce the analysis and model training process.
+Open the notebook and run the cells from top to bottom to reproduce the analysis. The notebook was written in Google Colab; outside Colab, `kagglehub` may require Kaggle API credentials.
 
 ## Limitations
 
-This project is intended for educational and research purposes only. The model is not designed for clinical use or medical diagnosis.
-
-The dataset may contain duplicate observations, which can affect model evaluation and lead to overly optimistic performance estimates. Further validation on independent datasets is necessary.
+- **Very small dataset.** Only 296 unique patients (89 in the test set) from a single source, so results are fragile and can change noticeably with a different split.
+- **Duplicates.** The original file contains many duplicated records. They were removed; leaving them in produces overly optimistic results because the same patients appear in training and test data.
+- **Missed cases.** The final model still misses some sick patients (5 false negatives on the test set). The number of missed cases can be reduced, for example by lowering the decision threshold, but at the cost of many more false alarms.
+- **Not for clinical use.** The model sees only 13 measurements, whereas a doctor also examines the patient, knows their history and can order further tests. Any real use would require much larger and more diverse data and clinical validation.
 
 ## Author
 
-**Marek**
+**[TODO: your name]**
 
 Machine Learning | Data Analysis | Python
 
